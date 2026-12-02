@@ -14,7 +14,6 @@ import {
     Save,
     LoaderCircle,
     AlertCircle,
-    CheckCircle2,
     PackageOpen,
 } from "lucide-react";
 import axios from "axios";
@@ -31,13 +30,16 @@ import {
 
 import { useDebounce } from "../hooks/useDebounce";
 import { productSchema } from "../schemas/product";
+import { StockBadge } from "../features/products/StockBadge";
+import { formatCurrency, formatNumber } from "../lib/format";
+import { FormField } from "../components/ui/FormField";
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
 const empty: ProductFormValues = {
     name: "",
     national_code: "",
-    price: undefined as unknown as number,
+    price: undefined,
     stock: 0,
 };
 
@@ -223,7 +225,7 @@ export default function Products() {
                                     Unidades en stock
                                 </p>
                                 <p className="mt-2 text-2xl font-bold text-slate-900">
-                                    {totalStock.toLocaleString("es-ES")}
+                                    {formatNumber(totalStock)}
                                 </p>
                                 <p className="mt-1 text-xs text-slate-400">
                                     Unidades del listado actual
@@ -273,113 +275,47 @@ export default function Products() {
                         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
 
                             {/* NOMBRE */}
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">
-                                    Nombre del producto
-                                </label>
+                            <FormField
+                                id="name"
+                                label="Nombre del producto"
+                                type="text"
+                                placeholder="Ej. Paracetamol 1g"
+                                error={errors.name?.message}
+                                {...register("name")}
+                            />
 
-                                <input
-                                    {...register("name")}
-                                    placeholder="Ej. Paracetamol 1g"
-                                    className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
-                                        errors.name
-                                            ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                                            : "border-slate-200 focus:border-blue-500 focus:ring-blue-50"
-                                    }`}
-                                />
-
-                                {errors.name && (
-                                    <p className="mt-1.5 flex items-center gap-1 text-xs text-red-600">
-                                        <AlertCircle size={13} />
-                                        {errors.name.message}
-                                    </p>
-                                )}
-                            </div>
 
                             {/* CN */}
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">
-                                    Código nacional (CN)
-                                </label>
-
-                                <input
-                                    {...register("national_code")}
-                                    placeholder="Ej. 123456"
-                                    className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
-                                        errors.national_code
-                                            ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                                            : "border-slate-200 focus:border-blue-500 focus:ring-blue-50"
-                                    }`}
-                                />
-
-                                {errors.national_code && (
-                                    <p className="mt-1.5 flex items-center gap-1 text-xs text-red-600">
-                                        <AlertCircle size={13} />
-                                        {errors.national_code.message}
-                                    </p>
-                                )}
-                            </div>
+                            <FormField
+                                id="national_code"
+                                label="Código nacional (CN)"
+                                type="text"
+                                placeholder="Ej. 123456"
+                                error={errors.national_code?.message}
+                                {...register("national_code")}
+                            />
 
                             {/* PRECIO */}
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">
-                                    Precio
-                                </label>
-
-                                <div className="relative">
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        {...register("price", {
-                                            valueAsNumber: true,
-                                        })}
-                                        placeholder="0.00"
-                                        className={`w-full rounded-xl border bg-white px-4 py-3 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
-                                            errors.price
-                                                ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                                                : "border-slate-200 focus:border-blue-500 focus:ring-blue-50"
-                                        }`}
-                                    />
-
-                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">
-                                        €
-                                    </span>
-                                </div>
-
-                                {errors.price && (
-                                    <p className="mt-1.5 flex items-center gap-1 text-xs text-red-600">
-                                        <AlertCircle size={13} />
-                                        {errors.price.message}
-                                    </p>
-                                )}
-                            </div>
+                            <FormField
+                                id="price"
+                                label="Precio"
+                                type="number"
+                                step="0.01"
+                                placeholder="0.00"
+                                suffix="€"
+                                error={errors.price?.message}
+                                {...register("price", {setValueAs: (value) => value === "" ? undefined : Number(value),})}
+                            />
 
                             {/* STOCK */}
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">
-                                    Stock inicial
-                                </label>
-
-                                <input
-                                    type="number"
-                                    {...register("stock", {
-                                        valueAsNumber: true,
-                                    })}
-                                    placeholder="0"
-                                    className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
-                                        errors.stock
-                                            ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                                            : "border-slate-200 focus:border-blue-500 focus:ring-blue-50"
-                                    }`}
-                                />
-
-                                {errors.stock && (
-                                    <p className="mt-1.5 flex items-center gap-1 text-xs text-red-600">
-                                        <AlertCircle size={13} />
-                                        {errors.stock.message}
-                                    </p>
-                                )}
-                            </div>
+                            <FormField
+                                id="stock"
+                                label="Stock"
+                                type="number"
+                                placeholder="0"
+                                error={errors.stock?.message}
+                                {...register("stock", { valueAsNumber: true })}
+                            />
 
                         </div>
 
@@ -544,26 +480,11 @@ export default function Products() {
                                             </td>
 
                                             <td className="px-6 py-4 font-semibold text-slate-800">
-                                                {Number(product.price).toFixed(2)} €
+                                                {formatCurrency(product.price)}
                                             </td>
 
                                             <td className="px-6 py-4">
-                                                {Number(product.stock) <= 0 ? (
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
-                                                        <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                                                        Sin stock
-                                                    </span>
-                                                ) : Number(product.stock) <= 5 ? (
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700">
-                                                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                                                        {product.stock} unidades
-                                                    </span>
-                                                ) : (
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
-                                                        <CheckCircle2 size={13} />
-                                                        {product.stock} unidades
-                                                    </span>
-                                                )}
+                                                <StockBadge stock={product.stock} />
                                             </td>
 
                                             <td className="px-6 py-4">

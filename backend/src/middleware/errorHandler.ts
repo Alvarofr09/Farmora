@@ -43,6 +43,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 		.json({ error: "No se puede completar: hay registros asociados" });
 	}
 
+	// Base de datos inaccesible
+	if (err?.code === "ECONNREFUSED") {
+		return res.status(503).json({ error: "Base de datos no disponible" });
+	}
+
 	console.error(err);
 	res.status(500).json({ error: "Error del servidor" });
 };

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { pool } from "../db/pool";
 import { AppError } from "../middleware/errorHandler";
 import { asyncHandler } from "../middleware/asyncHandler";
-import { idSchema, productSchema } from "../schemas/product";
+import { idSchema, productSchema } from "../schemas/products";
 
 const router = Router();
 
