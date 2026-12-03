@@ -50,13 +50,11 @@ export default function Products() {
     // Eliminar producto
     const remove = useMutation({
         mutationFn: deleteProduct,
-        onSuccess: refresh,
+        onSuccess: (_data, deletedId) => {
+            refresh();
+            if (editingProduct?.id === deletedId) setEditingProduct(null);
+        }
     });
-
-    // Preparar edición
-    const startEdit = (product: Product) => {
-        setEditingProduct(product);
-    };
 
     // Estadísticas del listado actual
     const totalProducts = data?.length ?? 0;
@@ -87,20 +85,7 @@ export default function Products() {
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                            <Boxes size={19} />
-                        </div>
-
-                        <div>
-                            <p className="text-xs text-slate-500">
-                                Productos encontrados
-                            </p>
-                            <p className="text-lg font-bold text-slate-900">
-                                {totalProducts}
-                            </p>
-                        </div>
-                    </div>
+                    
                 </div>
 
                 {/* TARJETAS DE ESTADÍSTICAS */}
@@ -283,7 +268,7 @@ export default function Products() {
 
                                                     <button
                                                         type="button"
-                                                        onClick={() => startEdit(product)}
+                                                        onClick={() => setEditingProduct(product)}
                                                         title="Editar producto"
                                                         className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
                                                     >
